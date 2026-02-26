@@ -1,0 +1,21 @@
+<div class="container" style="max-width:600px; margin:50px auto;">
+    <h2>Submit Liquidation for "{{ event.title }}"</h2>
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        <label for="{{ form.category.id_for_label }}">Category:</label>
+        {{ form.category }}<br><br>
+
+        <label for="{{ form.amount.id_for_label }}">Amount Spent:</label>
+        {{ form.amount }}<br><br>
+
+        <label for="{{ form.attachment.id_for_label }}">Attachment / Receipts:</label>
+        {{ form.attachment }}<br><br>
+
+        <label for="{{ form.notes.id_for_label }}">Optional Notes:</label>
+        {{ form.notes }}<br><br>
+
+        <button type="submit" class="btn btn-primary">Submit Liquidation</button>
+    </form>
+</div>

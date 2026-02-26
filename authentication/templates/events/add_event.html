@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container" style="max-width: 700px; margin-top: 50px; background: #ffffff; padding: 30px 40px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+    <h2 style="text-align: center; margin-bottom: 30px; color: #2c3e50;">Add Event / Program</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {% for field in form %}
+            <label style="display: block; font-weight: 600; margin-bottom: 6px; color: #34495e;">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+                <div style="color: red; font-size: 13px; margin-top: -12px; margin-bottom: 10px;">
+                    {{ field.errors }}
+                </div>
+            {% endif %}
+        {% endfor %}
+
+        <button type="submit" style="width: 100%; padding: 12px; background-color: #1abc9c; color: #fff; font-size: 16px; border: none; border-radius: 8px; cursor: pointer; transition: background 0.3s ease;">Save</button>
+        <a href="{% url 'admin_dashboard' %}" style="display: inline-block; margin-top: 15px; color: #3498db; text-decoration: none; font-size: 14px;">← Back to Dashboard</a>
+    </form>
+</div>
+
+<script>
+    // Optional: Add focus effect for inputs
+    const inputs = document.querySelectorAll('input, select, textarea');
+    inputs.forEach(input => {
+        input.addEventListener('focus', () => {
+            input.style.borderColor = '#1abc9c';
+            input.style.boxShadow = '0 0 5px rgba(26, 188, 156, 0.3)';
+        });
+        input.addEventListener('blur', () => {
+            input.style.borderColor = '#ccc';
+            input.style.boxShadow = 'none';
+        });
+    });
+</script>
+{% endblock %}

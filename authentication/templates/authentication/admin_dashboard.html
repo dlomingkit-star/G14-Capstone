@@ -1,0 +1,1309 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin:0; padding:0; background:#f4f6f9; }
+    .sidebar { width:225px; height:100vh; background:#2c3e50; position:fixed; top:0; left:0; padding-top:20px; color:#fff;  overflow-y: auto; scrollbar-width: thin; }
+    .sidebar h2 { text-align:center; margin-bottom:20px; }
+    .sidebar a, .dropdown-btn { padding:12px; text-decoration:none; font-size:16px; color:white; display:block; border:none; background:none; text-align:left; cursor:pointer; outline:none; width:100%; }
+    .sidebar a:hover, .dropdown-btn:hover { background:#1abc9c; }
+    .sidebar::-webkit-scrollbar { width: 6px;}
+    .sidebar::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.3);
+    border-radius: 3px;}
+    .dropdown-container { display:none; background-color:#34495e; padding-left:15px; }
+    .main-content { margin-left:220px; padding:20px; }
+    .section { display:none; }
+    .active-section { display:block; }
+    .cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:20px; }
+    .card { background:white; padding:20px; border-radius:8px; box-shadow:0 2px 5px rgba(0,0,0,0.1); text-align:center; }
+    table { width:100%; border-collapse:collapse; margin-top:20px; background:white; }
+    table th, table td { border:1px solid #ddd; padding:8px; text-align:center; }
+    table th { background:#1abc9c; color:white; }
+    .btn { padding:5px 10px; background:#1abc9c; color:white; text-decoration:none; border-radius:4px; margin:2px; display:inline-block; cursor:pointer; }
+    .btn-reject { background:#e74c3c; }
+    .btn-complete { background:#3498db; }
+    .btn-start { background:#27ae60; }
+
+    /* Modal Styles */
+    .modal { display:none; position:fixed; z-index:1000; left:0; top:0; width:100%; height:100%; overflow:auto; background: rgba(0,0,0,0.4);}
+    .modal-content { background:#fff; margin:10% auto; padding:20px; border-radius:8px; width:400px; position:relative;}
+    .close { position:absolute; top:10px; right:15px; font-size:20px; cursor:pointer;}
+    .modal-content input, .modal-content select { width:100%; margin:5px 0 10px; padding:8px; box-sizing:border-box;}
+    
+  </style>
+  
+</head>
+<body>
+
+  <div class="sidebar">
+    <a href="#" onclick="showSection('profileSection')" class="profile-link">
+  <div style="display:flex; align-items:center; gap:10px;">
+    <img src="{% static 'images/logo.png' %}" 
+         alt="Profile Image" 
+         style="width:40px; height:40px; border-radius:50%; object-fit:cover;">
+    <h3 style="margin:0;">My Profile</h3>
+  </div>
+</a>
+    <h2>Admin Dashboard</h2>
+    <a href="#" onclick="showSection('overviewSection')">Dashboard Overview</a>
+    <button class="dropdown-btn">Event & Program Management ▼</button>
+    <div class="dropdown-container">
+      <a href="#" onclick="showSection('allEventsSection')">All Events & Programs</a>
+      <a href="{% url 'add_event' %}">Add Event/Program</a>
+      <a href="#" onclick="showSection('upcomingSection')">Upcoming</a>
+      <a href="#" onclick="showSection('ongoingSection')">Ongoing</a>
+      <a href="#" onclick="showSection('completedSection')">Completed</a>
+    </div>
+
+    <button class="dropdown-btn">User Management ▼</button>
+    <div class="dropdown-container">
+      <a href="#" onclick="showSection('pendingUsersSection')">Pending Users</a>
+      <a href="#" onclick="showSection('approvedUsersSection')">Approved Users</a>
+    </div>
+
+    <button class="dropdown-btn">Proposal Review ▼</button>
+  <div class="dropdown-container">
+    <a href="#" onclick="showSection('pendingProposalsSection')">View Pending Proposals</a>
+    <a href="#" onclick="showSection('approvedProposalsSection')">Approved Proposals</a>
+  </div>
+
+  <button class="dropdown-btn">Liquidation Management ▼</button>
+<div class="dropdown-container">
+  <a href="#" onclick="showSection('pendingLiquidationsSection')">Pending Liquidations</a>
+  <a href="#" onclick="showSection('approvedLiquidationsSection')">Approved Liquidations</a>
+  <a href="#" onclick="showSection('allLiquidationsSection')">All Liquidations</a>
+</div>
+
+
+<li class="nav-item" style="position:relative; list-style:none; margin-top:10px;">
+  <a href="#" id="notificationBtn" style="position:relative; text-decoration:none; color:white; display:block; padding:12px;">
+    🔔 Notifications
+    {% if pending_count > 0 %}
+      <span style="
+        background:red;
+        color:white;
+        border-radius:50%;
+        padding:2px 6px;
+        font-size:12px;
+        position:absolute;
+        top:8px;
+        right:20px;
+      ">
+        {{ pending_count }}
+      </span>
+    {% endif %}
+  </a>
+
+  <!-- Dropdown -->
+  <div id="notificationDropdown" style="
+      display:none;
+      position:absolute;
+      top:40px;
+      left:0;
+      background:white;
+      color:black;
+      border-radius:6px;
+      border:1px solid #ddd;
+      box-shadow:0px 4px 8px rgba(0,0,0,0.2);
+      width:280px;
+      z-index:1000;
+      padding:10px;
+  ">
+    <h4 style="margin:0 0 10px 0; font-size:14px; border-bottom:1px solid #eee; padding-bottom:5px;">Notifications</h4>
+
+    <div style="font-size:13px; max-height:300px; overflow-y:auto;">
+      
+      <!-- Pending Users -->
+      {% for user in pending_users %}
+        <a href="javascript:void(0)" onclick="showSection('pendingUsersSection')" style="display:block; padding:6px; border-bottom:1px solid #eee; text-decoration:none; color:black;">
+          👤 Pending User: <strong>{{ user.username }}</strong>
+        </a>
+      {% empty %}
+        <p style="padding:6px; color:gray;">No pending users</p>
+      {% endfor %}
+
+      <!-- Pending Proposals -->
+      {% for proposal in proposals_pending %}
+        <a href="javascript:void(0)" onclick="showSection('pendingProposalsSection')" style="display:block; padding:6px; border-bottom:1px solid #eee; text-decoration:none; color:black;">
+          📑 Pending Proposal: <strong>{{ proposal.title }}</strong>
+        </a>
+      {% empty %}
+        <p style="padding:6px; color:gray;">No pending proposals</p>
+      {% endfor %}
+
+      <!-- Pending Liquidations -->
+      {% for liq in pending_liquidations %}
+        <a href="javascript:void(0)" onclick="showSection('pendingLiquidationsSection')" style="display:block; padding:6px; border-bottom:1px solid #eee; text-decoration:none; color:black;">
+          💰 Pending Liquidation: <strong>{{ liq.event.title }}</strong>
+        </a>
+      {% empty %}
+        <p style="padding:6px; color:gray;">No pending liquidations</p>
+      {% endfor %}
+    </div>
+  </div>
+</li>
+<button class="dropdown-btn">Budget Allocation & Tracking ▼</button>
+<div class="dropdown-container">
+  <a href="#" onclick="showSection('budgetAllocationSection')">Allocate</a>
+  <a href="#" onclick="showSection('budgetTrackingSection')">Tracking & Reports</a>
+</div>
+
+<a href="#" onclick="showSection('reportsAnalyticsSection')">Reports & Analytics</a>
+
+
+    <a href="{% url 'signout' %}">Sign Out</a>
+</div>
+
+  <div>
+  
+  </div>
+  <div class="main-content">
+
+
+
+
+<div id="profileSection" class="section" style="max-width:700px; margin:50px auto; background:#fff; padding:35px 40px; border-radius:12px; box-shadow:0 6px 20px rgba(0,0,0,0.1); font-family:'Arial', sans-serif;">
+
+  <h2 style="text-align:center; margin-bottom:25px; color:#34495e;">My Profile</h2>
+  
+  <div style="text-align:center; margin-bottom:20px;">
+    <img src="{% static 'images/logo.png' %}" alt="Profile Image" style="width:100px; height:100px; border-radius:50%; object-fit:cover;">
+  </div>
+
+  <!-- Display profile info -->
+  <table style="width:100%; max-width:600px; margin:0 auto; border-collapse:collapse;">
+    <tr>
+      <td style="padding:10px; font-weight:600; color:#2c3e50;">Username:</td>
+      <td style="padding:10px;">{{ request.user.username }}</td>
+    </tr>
+    <tr style="background:#f9f9f9;">
+      <td style="padding:10px; font-weight:600; color:#2c3e50;">First Name:</td>
+      <td style="padding:10px;">{{ request.user.first_name }}</td>
+    </tr>
+    <tr>
+      <td style="padding:10px; font-weight:600; color:#2c3e50;">Last Name:</td>
+      <td style="padding:10px;">{{ request.user.last_name }}</td>
+    </tr>
+    <tr style="background:#f9f9f9;">
+      <td style="padding:10px; font-weight:600; color:#2c3e50;">Email:</td>
+      <td style="padding:10px;">{{ request.user.email }}</td>
+    </tr>
+  </table>
+
+  <!-- Buttons -->
+  <div style="text-align:center; margin-top:20px; display:flex; gap:15px; justify-content:center; flex-wrap:wrap;">
+    <button type="button" onclick="toggleEditForm()" style="background:#1abc9c; color:white; padding:10px 20px; border:none; border-radius:8px; cursor:pointer; font-weight:600; transition:background 0.3s;">
+      Edit Profile
+    </button>
+    <button type="button" onclick="toggleCreateAdminForm()" style="background:#3498db; color:white; padding:10px 20px; border:none; border-radius:8px; cursor:pointer; font-weight:600; transition:background 0.3s;">
+      Create New Admin
+    </button>
+  </div>
+
+  <!-- Hidden Edit Form -->
+  <form id="editProfileForm" method="POST" action="{% url 'edit_profile' %}" style="display:none; margin-top:25px;">
+    {% csrf_token %}
+    <table style="width:100%; max-width:600px; margin:0 auto; border-collapse:separate; border-spacing:0 10px;">
+      <tr>
+        <td style="font-weight:600; color:#2c3e50;">Username:</td>
+        <td><input type="text" name="username" value="{{ request.user.username }}" required style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px;"></td>
+      </tr>
+      <tr>
+        <td style="font-weight:600; color:#2c3e50;">First Name:</td>
+        <td><input type="text" name="first_name" value="{{ request.user.first_name }}" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px;"></td>
+      </tr>
+      <tr>
+        <td style="font-weight:600; color:#2c3e50;">Last Name:</td>
+        <td><input type="text" name="last_name" value="{{ request.user.last_name }}" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px;"></td>
+      </tr>
+      <tr>
+        <td style="font-weight:600; color:#2c3e50;">Email:</td>
+        <td><input type="email" name="email" value="{{ request.user.email }}" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px;"></td>
+      </tr>
+      <tr>
+        <td style="font-weight:600; color:#2c3e50;">New Password:</td>
+        <td><input type="password" name="password1" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px;"></td>
+      </tr>
+      <tr>
+        <td style="font-weight:600; color:#2c3e50;">Confirm Password:</td>
+        <td><input type="password" name="password2" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px;"></td>
+      </tr>
+      <tr>
+        <td colspan="2" style="text-align:right; padding-top:15px;">
+          <button type="submit" style="background:#1abc9c; color:white; padding:10px 18px; border:none; border-radius:8px; font-weight:600; cursor:pointer; margin-right:8px;">Save Changes</button>
+          <button type="button" onclick="toggleEditForm()" style="background:#95a5a6; color:white; padding:10px 18px; border:none; border-radius:8px; font-weight:600; cursor:pointer;">Cancel</button>
+        </td>
+      </tr>
+    </table>
+  </form>
+</div>
+
+<!-- Hidden Create Admin Form -->
+<form id="createAdminForm" method="POST" action="{% url 'create_admin' %}" style="display:none; margin-top:25px; max-width:700px; margin-left:auto; margin-right:auto; background:#fff; padding:25px 30px; border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.1);">
+  {% csrf_token %}
+  <h3 style="text-align:center; color:#34495e; margin-bottom:20px;">Create New Admin</h3>
+  <table style="width:100%; border-collapse:separate; border-spacing:0 10px;">
+    <tr>
+      <td style="font-weight:600; color:#2c3e50;">Username:</td>
+      <td><input type="text" name="username" required style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px;"></td>
+    </tr>
+    <tr>
+      <td style="font-weight:600; color:#2c3e50;">First Name:</td>
+      <td><input type="text" name="first_name" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px;"></td>
+    </tr>
+    <tr>
+      <td style="font-weight:600; color:#2c3e50;">Last Name:</td>
+      <td><input type="text" name="last_name" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px;"></td>
+    </tr>
+    <tr>
+      <td style="font-weight:600; color:#2c3e50;">Email:</td>
+      <td><input type="email" name="email" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px;"></td>
+    </tr>
+    <tr>
+      <td style="font-weight:600; color:#2c3e50;">Password:</td>
+      <td><input type="password" name="password1" required style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px;"></td>
+    </tr>
+    <tr>
+      <td style="font-weight:600; color:#2c3e50;">Confirm Password:</td>
+      <td><input type="password" name="password2" required style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px;"></td>
+    </tr>
+    <tr>
+      <td colspan="2" style="text-align:right; padding-top:15px;">
+        <button type="submit" style="background:#3498db; color:white; padding:10px 18px; border:none; border-radius:8px; font-weight:600; cursor:pointer; margin-right:8px;">Create Admin</button>
+        <button type="button" onclick="toggleCreateAdminForm()" style="background:#95a5a6; color:white; padding:10px 18px; border:none; border-radius:8px; font-weight:600; cursor:pointer;">Cancel</button>
+      </td>
+    </tr>
+  </table>
+</form>
+
+
+    <!-- Dashboard Overview -->
+    <div id="overviewSection" class="section active-section">
+      <h2>Dashboard Overview</h2>
+      
+      <div class="cards">
+        <div class="card"><h3>Total Events & Programs</h3><p>{{ events.count }}</p></div>
+        <div class="card"><h3>Ongoing Events & Programs</h3><p>{{ ongoing_events.count }}</p></div>
+        <div class="card"><h3>Upcoming Events & Programs</h3><p>{{ upcoming_events.count }}</p></div>
+        <div class="card"><h3>Completed Events & Programs</h3><p>{{ completed_events.count }}</p></div>
+        
+      </div>
+      
+      <h2>Event & Programs Calendar</h2>
+<div id="calendar"></div>
+
+
+<!-- Include FullCalendar CSS & JS -->
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+    </div>
+
+    
+
+    <!-- Pending Users Section -->
+<div id="pendingUsersSection" class="section">
+  <h3>Pending Users</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Full Name</th><th>Email</th><th>Date Joined</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for user in pending_users %}
+      <tr>
+        <td>{{ user.get_full_name }}</td>
+        <td>{{ user.email }}</td>
+        <td>{{ user.date_joined }}</td>
+        <td>
+          <a href="{% url 'approve_user' user.id %}" class="btn btn-start">Approve</a>
+          <a href="{% url 'reject_user' user.id %}" class="btn btn-danger btn-sm"
+       onclick="return confirm('Are you sure you want to reject this user?');">Reject</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4">No pending users.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Approved Users Section -->
+<div id="approvedUsersSection" class="section">
+ <h3>Approved Users</h3>
+<table border="1" cellpadding="8">
+  <tr>
+    <th>Username</th>
+    <th>Email</th>
+    <th>Name</th>
+    <th>Actions</th>
+  </tr>
+  {% for user in approved_users %}
+  <tr>
+    <td>{{ user.username }}</td>
+    <td>{{ user.email }}</td>
+    <td>{{ user.first_name }} {{ user.last_name }}</td>
+    <td>
+      <!-- Edit button -->
+      <a href="{% url 'edit_user' user.id %}" 
+         style="background:#f5a623; color:white; padding:5px 10px; border-radius:5px; text-decoration:none;">
+         ✏️ Edit
+      </a>
+
+      <!-- Delete button -->
+      <a href="{% url 'delete_user' user.id %}" 
+         onclick="return confirm('Are you sure you want to delete this account?');"
+         style="background:#d9534f; color:white; padding:5px 10px; border-radius:5px; text-decoration:none;">
+         🗑️ Delete
+      </a>
+    </td>
+  </tr>
+  {% empty %}
+  <tr>
+    <td colspan="4">No approved users found.</td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+
+
+<!-- Pending Proposals Section -->
+<div id="pendingProposalsSection" class="section">
+  <h2>Pending Proposals</h2>
+  <table style="width:100%; border-collapse: collapse; margin-top:10px; background:white;">
+    <thead>
+      <tr style="background:#1abc9c; color:white;">
+        <th>Title</th>
+        <th>Description</th>
+        <th>Category</th>
+        <th>Submitted By</th>
+        <th>Date Submitted</th>
+        <th>Attachment</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for proposal in proposals_pending %}
+      <tr>
+        <td>{{ proposal.title }}</td>
+        <td>{{ proposal.description|truncatewords:10 }}</td>
+        <td>{{ proposal.category }}</td>
+        <td>
+          {% if proposal.submitted_by %}
+            {% if proposal.submitted_by.first_name or proposal.submitted_by.last_name %}
+              {{ proposal.submitted_by.get_full_name }}
+            {% else %}
+              {{ proposal.submitted_by.username }}
+            {% endif %}
+          {% else %}
+            Unknown
+          {% endif %}
+        </td>
+        <td>
+          {% if proposal.date_submitted %}
+            {{ proposal.date_submitted|date:"M d, Y H:i" }}
+          {% else %}
+            Not available
+          {% endif %}
+        </td>
+        <td>
+  {% if proposal.attachment %}
+    <div style="display:flex; flex-direction:column; align-items:flex-start;">
+      {% comment %} Remove the folder path from the stored file path {% endcomment %}
+      {% with proposal.attachment.name|cut:"proposals/user_" as filename %}
+        <a href="{{ proposal.attachment.url }}" target="_blank" style="text-decoration:none; color:#3498db;">
+          📎 {{ filename }}
+        </a>
+      {% endwith %}
+    </div>
+  {% else %}
+    None
+  {% endif %}
+</td>
+        <td>
+          <a href="{% url 'review_proposal' proposal.id %}" class="btn" style="background:#3498db;">Review</a>
+          <a href="{% url 'approve_proposal' proposal.id %}" class="btn" style="background:#27ae60;">Approve</a>
+          <a href="{% url 'reject_proposal' proposal.id %}" class="btn" style="background:#e74c3c;"
+             onclick="return confirm('Are you sure you want to reject this proposal?');">Reject</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="7" style="text-align:center; padding:10px;">No pending proposals.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+
+
+<!-- Approved Proposals -->
+<div id="approvedProposalsSection" class="section">
+  <h3>Approved Proposals</h3>
+  <table border="1" cellpadding="5" cellspacing="0" style="width:100%; border-collapse:collapse;">
+    <thead>
+      <tr style="background:#1abc9c; color:white;">
+        <th>Title</th>
+        <th>Description</th>
+        <th>Date Submitted</th>
+        <th>Approved Date</th>
+        <th>Category</th>
+        <th>Submitted By</th>
+        <th>Attachment</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% if proposals_approved %}
+        {% for proposal in proposals_approved %}
+        <tr>
+          <td>{{ proposal.title }}</td>
+          <td>{{ proposal.description|truncatewords:10 }}</td>
+          <td>{{ proposal.date_submitted|date:"M d, Y H:i" }}</td>
+          <td>
+            {% if proposal.approved_date %}
+              {{ proposal.approved_date|date:"M d, Y H:i" }}
+            {% else %}
+              Not yet approved
+            {% endif %}
+          </td>
+          <td>{{ proposal.category }}</td>
+          <td>{{ proposal.submitted_by.get_full_name|default:proposal.submitted_by.username }}</td>
+          <td>
+            {% if proposal.attachment %}
+              <a href="{{ proposal.attachment.url }}" download style="text-decoration:none; color:#3498db;">
+                📎 {{ proposal.attachment.name|cut:"proposals/user_" }}
+              </a>
+            {% else %}
+              None
+            {% endif %}
+          </td>
+          <td>
+            {% if proposal.attachment %}
+              <a href="{{ proposal.attachment.url }}" download class="btn btn-start">Download</a>
+              <a href="{{ proposal.attachment.url }}" target="_blank" class="btn btn-start">View</a>
+            {% endif %}
+            <form method="post" action="{% url 'delete_proposal' proposal.id %}" style="display:inline;">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-reject"
+                      onclick="return confirm('Are you sure you want to delete this proposal?');">
+                Delete
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      {% else %}
+        <tr><td colspan="8" style="text-align:center;">No approved proposals.</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+
+
+
+  <!-- Events and Program Management -->
+{% for section, event_list in sections.items %}
+<div id="{{ section }}" class="section">
+  <h3>
+    {% if section == "allEventsSection" %}All Events & Programs{% endif %}
+    {% if section == "upcomingSection" %}Upcoming Events & Programs{% endif %}
+    {% if section == "ongoingSection" %}Ongoing Events & Programs{% endif %}
+    {% if section == "completedSection" %}Completed Events & Programs{% endif %}
+  </h3>
+
+  <table border="1" cellpadding="5" cellspacing="0" style="width:100%; border-collapse:collapse;">
+    <thead>
+      <tr style="background:#1abc9c; color:white;">
+        <th>Title</th>
+        <th>Category</th>
+        <th>Start Date</th>
+        <th>End Date</th>
+        <th>Status</th>
+        <th>Assigned Staff</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% if event_list %}
+        {% for event in event_list %}
+        <tr>
+          <td>{{ event.title }}</td>
+          <td>{{ event.category }}</td>
+          <td>{{ event.start_date|date:"M d, Y" }}</td>
+          <td>{{ event.end_date|date:"M d, Y" }}</td>
+          <td>{{ event.status }}</td>
+          <td>
+            {% if event.assigned_staff %}
+              {{ event.assigned_staff.get_full_name }}
+            {% else %}
+              Not assigned
+            {% endif %}
+          </td>
+          <td>
+            {% if section != 'completedSection' %}
+              <a class="btn btn-edit" href="javascript:void(0);"
+                 onclick="openModal(
+                     '{{ event.id }}',
+                     '{{ event.title|escapejs }}',
+                     '{{ event.category|escapejs }}',
+                     '{{ event.start_date }}',
+                     '{{ event.end_date }}',
+                     {% if event.assigned_staff %}'{{ event.assigned_staff.id }}'{% else %}''{% endif %}
+                 )">Edit</a>
+
+              {% if section == 'ongoingSection' %}
+              <a href="{% url 'mark_completed' event.id %}" class="btn btn-complete"
+                 onclick="return confirm('Mark this event as completed?');">Mark Completed</a>
+              {% endif %}
+            {% endif %}
+
+            <form method="post" action="{% url 'delete_event' event.id %}" style="display:inline;">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-reject"
+                      onclick="return confirm('Are you sure you want to delete this event?');">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      {% else %}
+        <tr>
+          <td colspan="7" style="text-align:center;">No events or programs found.</td>
+        </tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+{% endfor %}
+
+
+  <!-- Edit Event Modal -->
+  <div id="editEventModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal()">&times;</span>
+      <h3>Edit Event</h3>
+      <form id="editEventForm" method="POST" action="{% url 'edit_event_modal' %}">
+        {% csrf_token %}
+        <input type="hidden" name="event_id" id="modal_event_id">
+
+        <label>Title:</label>
+        <input type="text" name="title" id="modal_title" required>
+
+        <label>Category:</label>
+        <select name="category" id="modal_category" required>
+          <option value="Health and Wellness Programs">Health and Wellness Programs</option>
+          <option value="Youth Development and Education">Youth Development and Education</option>
+          <option value="Community Safety and Disaster Preparedness">Community Safety and Disaster Preparedness</option>
+          <option value="Environmental and Sustainability Initiatives">Environmental and Sustainability Initiatives</option>
+          <option value="Livelihood and Economic Empowerment">Livelihood and Economic Empowerment</option>
+          <option value="Cultural and Recreational Activities">Cultural and Recreational Activities</option>
+          <option value="Governance and Civic Engagement">Governance and Civic Engagement</option>
+          <option value="Other">Other</option>
+        </select>
+
+        <label>Assign Staff:</label>
+<select name="assigned_staff" id="modal_assigned_staff">
+  <option value="">-- Select Staff --</option>
+  {% for staff in staff_list %}
+    <option value="{{ staff.id }}"
+      {% if event.assigned_staff %}
+        {% if staff.id == event.assigned_staff.id %}selected{% endif %}
+      {% endif %}
+    >
+      {{ staff.get_full_name }}
+    </option>
+  {% endfor %}
+</select>
+        <label>Start Date:</label>
+        <input type="date" name="start_date" id="modal_start_date" required>
+        <label>End Date:</label>
+        <input type="date" name="end_date" id="modal_end_date" required>
+        <button type="submit" class="btn">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+<!-- ============================= -->
+<!-- Pending Liquidations Table -->
+<!-- ============================= -->
+<div id="pendingLiquidationsSection" class="section">
+  <h2>Pending Liquidations</h2>
+  <table border="1" cellpadding="5" cellspacing="0" style="width:100%; border-collapse:collapse;">
+    <thead>
+      <tr style="background:#1abc9c; color:white;">
+        <th>Events / Programs</th>
+        <th>Category</th>
+        <th>Amount</th>
+        <th>Attachment / Receipts</th>
+        <th>Optional Notes</th>
+        <th>Submitted By</th>
+        <th>Date Submitted</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% if pending_liquidations %}
+        {% for liq in pending_liquidations %}
+          <tr>
+            <td>{{ liq.event.title }}</td>
+            <td>{{ liq.category }}</td>
+            <td>₱{{ liq.amount }}</td>
+            <td>
+              {% if liq.attachment %}
+                <a href="{{ liq.attachment.url }}" target="_blank">View</a>
+              {% else %}
+                No File
+              {% endif %}
+            </td>
+            <td>{{ liq.notes|default:"-" }}</td>
+            <td>{{ liq.submitted_by.get_full_name|default:liq.submitted_by.username }}</td>
+            <td>{{ liq.submitted_at|date:"M d, Y H:i" }}</td>
+            <td>
+              <!-- ✅ Instead of direct approve/reject, add Review button -->
+              <a href="{% url 'review_liquidation' liq.id 'review' %}" 
+                 class="btn btn-primary btn-sm">
+                 🔍 Review
+              </a>
+            </td>
+          </tr>
+        {% endfor %}
+      {% else %}
+        <tr>
+          <td colspan="8" style="text-align:center; padding:10px;">No pending liquidations found.</td>
+        </tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+
+<!-- ============================= -->
+<!-- Approved Liquidations Table -->
+<!-- ============================= -->
+<div id="approvedLiquidationsSection" class="section">
+  <h2>Approved Liquidations</h2>
+
+  <table border="1" cellpadding="5" cellspacing="0" style="width:100%; border-collapse:collapse;">
+    <thead>
+      <tr style="background:#1abc9c; color:white;">
+        <th>Events / Programs</th>
+        <th>Category</th>
+        <th>Amount</th>
+        <th>Attachment / Receipts</th>
+        <th>Optional Notes</th>
+        <th>Submitted By</th>
+        <th>Date Submitted</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% if approved_liquidations %}
+        {% for liq in approved_liquidations %}
+        <tr>
+          <td>{{ liq.event.title }}</td>
+          <td>{{ liq.category }}</td>
+          <td>₱{{ liq.amount }}</td>
+          <td>
+            {% if liq.attachment %}
+              <a href="{{ liq.attachment.url }}" download style="text-decoration:none; color:#3498db;">
+                📎 {{ liq.attachment.name|cut:"liquidations/user_" }}
+              </a>
+            {% else %}
+              No File
+            {% endif %}
+          </td>
+          <td>{{ liq.notes|default:"-" }}</td>
+          <td>{{ liq.submitted_by.get_full_name|default:liq.submitted_by.username }}</td>
+          <td>{{ liq.submitted_at|date:"M d, Y H:i" }}</td>
+          <td>
+            {% if liq.attachment %}
+              <a href="{{ liq.attachment.url }}" download class="btn btn-start">Download</a>
+              <a href="{{ liq.attachment.url }}" target="_blank" class="btn btn-start">View</a>
+            {% endif %}
+            <form method="post" action="{% url 'delete_liquidation' liq.id %}" style="display:inline;">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-reject"
+                      onclick="return confirm('Are you sure you want to delete this liquidation?');">
+                Delete
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      {% else %}
+        <tr><td colspan="8" style="text-align:center;">No approved liquidations found.</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+
+
+<!-- ============================= -->
+<!-- All Liquidations Table -->
+<!-- ============================= -->
+<div id="allLiquidationsSection" class="section">
+  <h2>All Liquidations</h2>
+
+  <table border="1" cellpadding="5" cellspacing="0" style="width:100%; border-collapse:collapse;">
+    <thead>
+      <tr style="background:#1abc9c; color:white;">
+        <th>Events / Programs</th>
+        <th>Category</th>
+        <th>Amount</th>
+        <th>Attachment / Receipts</th>
+        <th>Optional Notes</th>
+        <th>Submitted By</th>
+        <th>Date Submitted</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% if all_liquidations %}
+        {% for liq in all_liquidations %}
+          <tr>
+            <td>{{ liq.event.title }}</td>
+            <td>{{ liq.category }}</td>
+            <td>₱{{ liq.amount }}</td>
+            <td>
+              {% if liq.attachment %}
+                <a href="{{ liq.attachment.url }}" target="_blank">View</a>
+              {% else %}No File{% endif %}
+            </td>
+            <td>{{ liq.notes|default:"-" }}</td>
+            <td>{{ liq.submitted_by.get_full_name|default:liq.submitted_by.username }}</td>
+            <td>{{ liq.submitted_at|date:"M d, Y H:i" }}</td>
+            <td>{{ liq.status }}</td>
+          </tr>
+        {% endfor %}
+      {% else %}
+        <tr><td colspan="8" style="text-align:center;">No liquidation records found.</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+
+<!-- ============================= -->
+<!-- Budget Allocation Table -->
+<!-- ============================= -->
+<div id="budgetAllocationSection" class="section">
+  <h2>Budget Allocations</h2>
+
+  <!-- ✅ Add Allocation Button -->
+  <a href="{% url 'add_allocation' %}" class="btn btn-success mb-3">➕ Add Allocation</a>
+
+  <table class="table table-bordered table-striped">
+    <thead>
+      <tr>
+        <th>Events & Programs</th>
+        <th>Category</th>
+        <th>Amount</th>
+        <th>Assigned Staff</th>
+        <th>Date Allocated</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for alloc in allocations %}
+      <tr>
+        <td>{{ alloc.event }}</td>
+        <td>{{ alloc.category }}</td>
+        <td>{{ alloc.amount }}</td>
+        <td>{{ alloc.assigned_staff.first_name }} {{ alloc.assigned_staff.last_name }}</td>
+        <td>{{ alloc.date_allocated|date:"Y-m-d H:i" }}</td>
+        <td>
+          <a href="{% url 'edit_allocation' alloc.id %}" class="btn btn-sm btn-primary">Edit</a>
+          <a href="{% url 'delete_allocation' alloc.id %}" class="btn btn-sm btn-danger"
+             onclick="return confirm('Are you sure you want to delete this allocation?')">Delete</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="6" class="text-center">No allocations yet.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+
+
+<!-- ============================= -->
+<!-- Budget Tracking Table -->
+<!-- ============================= -->
+<div id="budgetTrackingSection" class="section">
+  <h2>Budget Tracking</h2>
+   <!-- Filter Form -->
+  <form method="get" action="{% url 'budget_utilization_report' %}" class="form-inline mb-3">
+   
+    <button type="submit" class="btn btn-primary">Utilization Reports</button>
+</form>
+  
+
+  <a href="{% url 'add_budget_tracking' %}" class="btn btn-success mb-3">📊 Add Budget Tracking</a>
+
+  <table class="table table-bordered table-striped">
+    <thead>
+      <tr>
+        <th>Events & Programs</th>
+        <th>Category</th>
+        <th>Amount Spent</th>
+        <th>Assigned Staff</th>
+        <th>Date Spent</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+  {% for track in budget_trackings %}
+  <tr>
+    <td>{{ track.allocation.event }}</td>
+    <td>{{ track.allocation.category }}</td>
+    <td>₱{{ track.amount_spent }}</td>
+    <td>{{ track.allocation.assigned_staff.get_full_name|default:"Unassigned" }}</td>
+    <td>{{ track.date_spent|date:"Y-m-d H:i" }}</td>
+    <td>
+      <a href="{% url 'edit_budget_tracking' track.id %}" class="btn btn-sm btn-primary">Edit</a>
+      <a href="{% url 'delete_budget_tracking' track.id %}" class="btn btn-sm btn-danger"
+         onclick="return confirm('Are you sure you want to delete this tracking?')">Delete</a>
+    </td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="6" class="text-center">No tracking records yet.</td></tr>
+  {% endfor %}
+</tbody>
+  </table>
+</div>
+
+<!-- ============================= -->
+<!-- Reports & Analytics Section -->
+<!-- ============================= -->
+<div id="reportsAnalyticsSection" class="section">
+  <h2>Reports & Analytics</h2>
+
+  <h2>Overall KPIs</h2>
+<div class="cards">
+  <div class="card">
+    <h4>Total Budget Allocated</h4>
+    <p>₱{{ overall.total_allocated }}</p>
+  </div>
+  <div class="card">
+    <h4>Total Spent</h4>
+    <p>₱{{ overall.total_spent }}</p>
+  </div>
+  <div class="card">
+    <h4>Remaining Budget</h4>
+    <p>₱{{ overall.remaining_budget }}</p>
+  </div>
+  <div class="card">
+    <h4>Avg Spending/Event & Programs</h4>
+    <p>₱{{ overall.avg_spent_per_event|floatformat:2 }}</p>
+  </div>
+</div>
+
+<h2>Allocation Details</h2>
+<div>
+  <a href="{% url 'export_allocation_report_pdf' %}" class="btn btn-primary">
+    Export Report as PDF
+</a>
+</div>
+<table border="1" cellspacing="0" cellpadding="5">
+  <thead>
+    <tr>
+      <th>Events / Programs</th>
+      <th>Category</th>
+      <th>Allocated</th>
+      <th>Spent</th>
+      <th>Remaining</th>
+      <th>Assigned Staff</th>
+      <th>Date of Events or Programs</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for alloc in allocation_details %}
+    <tr>
+      <td>{{ alloc.event }}</td>
+      <td>{{ alloc.category }}</td>
+      <td>{{ alloc.allocated }}</td>
+      <td>{{ alloc.spent }}</td>
+      <td>{{ alloc.remaining }}</td>
+      <td>{{ alloc.assigned_staff }}</td>
+      <td>{{ alloc.date_of_event }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7">No allocations found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>Events & Programs -Level Summary</h2>
+<table border="1" cellspacing="0" cellpadding="5">
+  <thead>
+    <tr>
+      <th>Events & Programs</th>
+      <th>Total Allocated</th>
+      <th>Total Spent</th>
+      <th>% Spent</th>
+      <th>Number of Categories</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for e in event_summary %}
+    <tr>
+      <td>{{ e.event }}</td>
+      <td>{{ e.total_allocated }}</td>
+      <td>{{ e.total_spent }}</td>
+      <td>{{ e.percent_spent }}%</td>
+      <td>{{ e.num_categories }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">No events or programs data found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>Category-Level Summary</h2>
+<table border="1" cellspacing="0" cellpadding="5">
+  <thead>
+    <tr>
+      <th>Category</th>
+      <th>Total Allocated</th>
+      <th>Total Spent</th>
+      <th>% Spent</th>
+      <th>Number of Events & Programs</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for c in category_summary %}
+    <tr>
+      <td>{{ c.category }}</td>
+      <td>{{ c.total_allocated }}</td>
+      <td>{{ c.total_spent }}</td>
+      <td>{{ c.percent_spent }}%</td>
+      <td>{{ c.num_events }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">No category data found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+
+
+<!-- Charts Section -->
+<div class="charts-container" style="display:flex; gap:50px; flex-wrap:wrap; margin-bottom:40px;">
+
+  <!-- Event-Level Chart -->
+  <div style="flex:1; min-width:400px; height:400px;">
+    <h3>Events & Programs -Level Allocation</h3>
+    <canvas id="eventChart"></canvas>
+  </div>
+
+  <!-- Category-Level Chart -->
+  <div style="flex:1; min-width:400px; height:400px;">
+    <h3>Category-Level Allocation</h3>
+    <canvas id="categoryChart"></canvas>
+  </div>
+
+    <!-- Most Events by Category -->
+  <div style="flex:1; min-width:400px; height:400px;">
+    <h3>Most Events & Programs by Category</h3>
+    <canvas id="categoryEventsChart"></canvas>
+  </div>
+
+  <!-- Events with Most Allocations -->
+  <div style="flex:1; min-width:400px; height:400px;">
+    <h3>Events & Programs with Most Allocations</h3>
+    <canvas id="eventAllocationsChart"></canvas>
+  </div>
+
+</div>
+
+<!-- Chart.js Script -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  // Event-Level Chart
+  const eventCtx = document.getElementById('eventChart').getContext('2d');
+  const eventChart = new Chart(eventCtx, {
+    type: 'bar',
+    data: {
+      labels: [{% for e in event_summary %}'{{ e.event }}',{% endfor %}],
+      datasets: [{
+        label: 'Total Allocated',
+        data: [{% for e in event_summary %}{{ e.total_allocated }},{% endfor %}],
+        backgroundColor: 'rgba(54, 162, 235, 0.6)',
+        borderColor: 'rgba(54, 162, 235, 1)',
+        borderWidth: 1
+      },
+      {
+        label: 'Total Spent',
+        data: [{% for e in event_summary %}{{ e.total_spent }},{% endfor %}],
+        backgroundColor: 'rgba(255, 99, 132, 0.6)',
+        borderColor: 'rgba(255, 99, 132, 1)',
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: { beginAtZero: true }
+      },
+      plugins: {
+        legend: { position: 'top' }
+      }
+    }
+  });
+
+  // Category-Level Chart
+  const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+  const categoryChart = new Chart(categoryCtx, {
+    type: 'bar',
+    data: {
+      labels: [{% for c in category_summary %}'{{ c.category }}',{% endfor %}],
+      datasets: [{
+        label: 'Total Allocated',
+        data: [{% for c in category_summary %}{{ c.total_allocated }},{% endfor %}],
+        backgroundColor: 'rgba(75, 192, 192, 0.6)',
+        borderColor: 'rgba(75, 192, 192, 1)',
+        borderWidth: 1
+      },
+      {
+        label: 'Total Spent',
+        data: [{% for c in category_summary %}{{ c.total_spent }},{% endfor %}],
+        backgroundColor: 'rgba(255, 159, 64, 0.6)',
+        borderColor: 'rgba(255, 159, 64, 1)',
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: { beginAtZero: true }
+      },
+      plugins: {
+        legend: { position: 'top' }
+      }
+    }
+  });
+</script>
+
+<script>
+  // Most Events by Category
+  const categoryEventsCtx = document.getElementById('categoryEventsChart').getContext('2d');
+  const categoryEventsChart = new Chart(categoryEventsCtx, {
+    type: 'bar',
+    data: {
+      labels: [{% for c in category_summary %}'{{ c.category }}',{% endfor %}],
+      datasets: [{
+        label: 'Number of Events',
+        data: [{% for c in category_summary %}{{ c.num_events }},{% endfor %}],
+        backgroundColor: 'rgba(153, 102, 255, 0.6)',
+        borderColor: 'rgba(153, 102, 255, 1)',
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: { beginAtZero: true }
+      },
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  // Events with Most Allocations
+  const eventAllocationsCtx = document.getElementById('eventAllocationsChart').getContext('2d');
+  const eventAllocationsChart = new Chart(eventAllocationsCtx, {
+    type: 'bar',
+    data: {
+      labels: [{% for e in event_summary %}'{{ e.event }}',{% endfor %}],
+      datasets: [{
+        label: 'Number of Categories',
+        data: [{% for e in event_summary %}{{ e.num_categories }},{% endfor %}],
+        backgroundColor: 'rgba(255, 206, 86, 0.6)',
+        borderColor: 'rgba(255, 206, 86, 1)',
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: { beginAtZero: true }
+      },
+      plugins: { legend: { display: false } }
+    }
+  });
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+<script>
+  document.getElementById('month').addEventListener('change', function() {
+    document.getElementById('budgetFilterForm').submit();
+  });
+  document.getElementById('year').addEventListener('change', function() {
+    document.getElementById('budgetFilterForm').submit();
+  });
+</script>
+
+
+
+
+
+
+
+<script>
+  // Handle dropdown menus (sidebar dropdowns)
+  document.querySelectorAll('.dropdown-btn').forEach(dropdown => {
+    dropdown.addEventListener('click', () => {
+      const container = dropdown.nextElementSibling;
+      container.style.display = container.style.display === "block" ? "none" : "block";
+    });
+  });
+
+  // Show only the clicked section
+  function showSection(sectionId) {
+    document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active-section'));
+    const target = document.getElementById(sectionId);
+    if (target) {
+      target.classList.add('active-section');
+      // Smooth scroll only (removed yellow highlight)
+      target.scrollIntoView({ behavior: "smooth" });
+    }
+    // Close notification dropdown if open
+    const dropdown = document.getElementById("notificationDropdown");
+    if (dropdown) dropdown.style.display = "none";
+  }
+
+  // Open Edit Event modal
+  function openModal(eventId, title, category, startDate, endDate, assignedStaffId) {
+    document.getElementById("modal_event_id").value = eventId;
+    document.getElementById("modal_title").value = title;
+    document.getElementById("modal_category").value = category;
+    document.getElementById("modal_start_date").value = startDate;
+    document.getElementById("modal_end_date").value = endDate;
+    document.getElementById("modal_assigned_staff").value = assignedStaffId || "";
+    document.getElementById("editEventModal").style.display = "block";
+  }
+
+  // Close modal
+  function closeModal() {
+    document.getElementById("editEventModal").style.display = "none";
+  }
+
+  // Optional: Show overview by default when page loads
+  window.addEventListener("DOMContentLoaded", () => {
+     showSection("overviewSection");
+  });
+
+  // --- Notifications ---
+  document.addEventListener("DOMContentLoaded", function() {
+    const notificationBtn = document.getElementById("notificationBtn");
+    const notificationDropdown = document.getElementById("notificationDropdown");
+
+    if (notificationBtn && notificationDropdown) {
+      // Toggle dropdown
+      notificationBtn.addEventListener("click", function(e) {
+        e.preventDefault();
+        notificationDropdown.style.display =
+          notificationDropdown.style.display === "block" ? "none" : "block";
+      });
+
+      // Close dropdown if click outside
+      document.addEventListener("click", function(event) {
+        if (!notificationBtn.contains(event.target) && !notificationDropdown.contains(event.target)) {
+          notificationDropdown.style.display = "none";
+        }
+      });
+    }
+  });
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var calendarEl = document.getElementById('calendar');
+    var events = JSON.parse('{{ calendar_events_json|safe }}');
+
+    // Assign colors based on event status
+    events.forEach(function(event) {
+        if(event.status === "Upcoming") {
+            event.backgroundColor = "#28a745"; // green
+            event.borderColor = "#28a745";
+        } else if(event.status === "Ongoing") {
+            event.backgroundColor = "#ffc107"; // yellow
+            event.borderColor = "#ffc107";
+        }
+    });
+
+    var calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'dayGridMonth',
+        height: 'auto',
+        aspectRatio: 2.5, 
+        headerToolbar: {
+            left: 'prev,next today',
+            center: 'title',
+            right: 'dayGridMonth,timeGridWeek,timeGridDay'
+        },
+        events: events
+    });
+
+    calendar.render();
+});
+</script>
+
+
+<script>
+function toggleEditForm() {
+  var form = document.getElementById("editProfileForm");
+  if (form.style.display === "none") {
+    form.style.display = "block";
+  } else {
+    form.style.display = "none";
+  }
+}
+<
+  /script>
+<script>
+function toggleCreateAdminForm() {
+  var form = document.getElementById("createAdminForm");
+  form.style.display = (form.style.display === "none") ? "block" : "none";
+}
+</script>
+<script>
+  function toggleEditForm() {
+    const form = document.getElementById('editProfileForm');
+    if (form.style.display === 'none' || form.style.display === '') {
+      form.style.display = 'block';
+    } else {
+      form.style.display = 'none';
+    }
+  }
+
+  function toggleCreateAdminForm() {
+    const form = document.getElementById('createAdminForm');
+    if (form.style.display === 'none' || form.style.display === '') {
+      form.style.display = 'block';
+    } else {
+      form.style.display = 'none';
+    }
+  }
+</script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</body>
+</html>

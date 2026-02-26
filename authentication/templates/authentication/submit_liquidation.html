@@ -1,0 +1,122 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Submit Liquidation</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            height: 100vh;
+            background: url('{% static "images/bg_login.jpg" %}') no-repeat center center fixed;
+            background-size: cover;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: -1;
+        }
+
+        .container {
+            background: rgba(255,255,255,0.1);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0px 8px 20px rgba(0,0,0,0.5);
+            backdrop-filter: blur(8px);
+            max-width: 600px;
+            width: 90%;
+            color: #fff;
+            transition: transform 0.3s ease;
+        }
+
+        .container:hover {
+            transform: translateY(-5px);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        form input, form select, form textarea, form button {
+            width: 95%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 6px;
+            border: none;
+            outline: none;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        form input, form select, form textarea {
+            background: rgba(255,255,255,0.9);
+            color: #000;
+        }
+
+        form input:focus, form select:focus, form textarea:focus {
+            box-shadow: 0 0 8px rgba(22,160,133,0.5);
+            transform: scale(1.02);
+        }
+
+        form button {
+            background-color: #16a085;
+            color: #fff;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        form button:hover {
+            background-color: #138d75;
+            transform: scale(1.03);
+        }
+
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        small {
+            font-size: 12px;
+            color: #ccc;
+        }
+    </style>
+</head>
+<body>
+<div class="overlay"></div>
+<div class="container">
+    <h2>Submit Liquidation for "{{ event.title }}"</h2>
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        <label for="{{ form.category.id_for_label }}">Category:</label>
+        {{ form.category }}
+
+        <label for="{{ form.amount.id_for_label }}">Amount Spent:</label>
+        {{ form.amount }}
+
+        <label for="{{ form.attachment.id_for_label }}">Attachment / Receipts:</label>
+        {{ form.attachment }}
+        <small>Upload supporting receipts or files.</small>
+
+        <label for="{{ form.notes.id_for_label }}">Optional Notes:</label>
+        {{ form.notes }}
+
+        {% if liquidation.status != "Approved" %}
+            <button type="submit">Submit Liquidation</button>
+        {% endif %}
+    </form>
+</div>
+</body>
+</html>

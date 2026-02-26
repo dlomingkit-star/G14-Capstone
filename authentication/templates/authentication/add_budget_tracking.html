@@ -1,0 +1,50 @@
+{% block content %}
+<div style="max-width: 700px; margin: 50px auto; background: #fff; padding: 40px; border-radius: 15px; box-shadow: 0 8px 25px rgba(0,0,0,0.1); font-family: 'Arial', sans-serif;">
+
+  <h2 style="text-align:center; margin-bottom: 35px; color: #2c3e50; font-weight:700; letter-spacing:1px;">Add Budget Tracking</h2>
+
+  <form method="POST">
+    {% csrf_token %}
+
+    <div style="display: flex; flex-direction: column; gap: 22px; margin-bottom: 25px;">
+      {% for field in form %}
+        <div style="display:flex; flex-direction: column;">
+          <label style="font-weight: 600; margin-bottom: 8px; color: #34495e;">{{ field.label }}</label>
+
+          <!-- Style all inputs and dropdowns -->
+          {% if field.field.widget.input_type == "select" %}
+            <select name="{{ field.name }}" style="padding:12px 15px; border-radius:10px; border:1px solid #bdc3c7; box-shadow: inset 0 2px 5px rgba(0,0,0,0.05); font-size:1em; transition: all 0.3s;">
+              {% if field.field.empty_label %}
+                <option value="">{{ field.field.empty_label }}</option>
+              {% endif %}
+              {% for choice in field.field.choices %}
+                <option value="{{ choice.0 }}" {% if field.value == choice.0|stringformat:"s" %}selected{% endif %}>{{ choice.1 }}</option>
+              {% endfor %}
+            </select>
+          {% else %}
+            <input type="{{ field.field.widget.input_type }}" name="{{ field.name }}" value="{{ field.value|default_if_none:'' }}" 
+                   style="padding:12px 15px; border-radius:10px; border:1px solid #bdc3c7; box-shadow: inset 0 2px 5px rgba(0,0,0,0.05); font-size:1em; transition: all 0.3s;"/>
+          {% endif %}
+
+          {% if field.help_text %}
+            <small style="color: #7f8c8d;">{{ field.help_text }}</small>
+          {% endif %}
+          {% for error in field.errors %}
+            <span style="color: #e74c3c; font-size: 0.9em;">{{ error }}</span>
+          {% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+
+    <div style="display:flex; gap:15px; flex-wrap: wrap;">
+      <button type="submit" style="background:#1abc9c; color:white; padding:13px 22px; border:none; border-radius:10px; cursor:pointer; font-weight:600; transition: all 0.3s;">
+        Save
+      </button>
+      <a href="{% url 'admin_dashboard' %}" style="background:#95a5a6; color:white; padding:13px 22px; border-radius:10px; text-decoration:none; display:inline-block; font-weight:600; text-align:center; transition: all 0.3s;">
+        Cancel
+      </a>
+    </div>
+
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block content %}
+<div id="budgetUtilizationReportsSection" style="max-width: 900px; margin: 40px auto; background: #fff; padding: 30px 40px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); font-family: Arial, sans-serif;">
+
+  <h2 style="text-align:center; margin-bottom: 25px; color: #2c3e50;">Budget Utilization Reports</h2>
+
+  <div style="margin-bottom: 20px; display:flex; gap:10px; flex-wrap: wrap;">
+    <a href="{% url 'export_budget_utilization_pdf' %}?month={{ selected_month }}&year={{ selected_year }}" 
+       class="btn" style="background:#1abc9c; color:white; padding:10px 18px; border-radius:6px; text-decoration:none; display:inline-block;">📄 Export to PDF</a>
+    <a href="{% url 'admin_dashboard' %}" class="btn" style="background:#95a5a6; color:white; padding:10px 18px; border-radius:6px; text-decoration:none; display:inline-block;">← Back to Dashboard</a>
+  </div>
+
+  {% if selected_month_name or selected_year %}
+    <p style="margin-bottom: 20px; font-weight: bold;">
+      {% if selected_month_name %}
+        Month: {{ selected_month_name }}
+      {% endif %}
+      {% if selected_year %}
+        {% if selected_month_name %} | {% endif %}
+        Year: {{ selected_year }}
+      {% endif %}
+    </p>
+  {% endif %}
+
+  <form method="get" style="display:flex; gap:10px; flex-wrap: wrap; margin-bottom: 25px; align-items:center;">
+    <label for="month" style="font-weight:bold;">Month:</label>
+    <select name="month" id="month" style="padding:8px 10px; border-radius:6px; border:1px solid #ccc;">
+      <option value="">All</option>
+      {% for m in months %}
+        <option value="{{ m.value }}" {% if selected_month|stringformat:"s" == m.value|stringformat:"s" %}selected{% endif %}>
+          {{ m.name }}
+        </option>
+      {% endfor %}
+    </select>
+
+    <label for="year" style="font-weight:bold;">Year:</label>
+    <select name="year" id="year" style="padding:8px 10px; border-radius:6px; border:1px solid #ccc;">
+      <option value="">All</option>
+      {% for y in years %}
+        <option value="{{ y }}" {% if selected_year|stringformat:"s" == y|stringformat:"s" %}selected{% endif %}>
+          {{ y }}
+        </option>
+      {% endfor %}
+    </select>
+
+    <button type="submit" style="background:#1abc9c; color:white; border:none; border-radius:6px; padding:9px 20px; cursor:pointer;">Filter</button>
+  </form>
+
+  <table style="width:100%; border-collapse: collapse; font-family: Arial, sans-serif;">
+    <thead>
+      <tr style="background:#1abc9c; color:white; text-align:left;">
+        <th style="padding:10px; border-bottom:2px solid #ccc;">Event / Program</th>
+        <th style="padding:10px; border-bottom:2px solid #ccc;">Category</th>
+        <th style="padding:10px; border-bottom:2px solid #ccc;">Allocated</th>
+        <th style="padding:10px; border-bottom:2px solid #ccc;">Spent</th>
+        <th style="padding:10px; border-bottom:2px solid #ccc;">Remaining</th>
+        <th style="padding:10px; border-bottom:2px solid #ccc;">Utilization %</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in report_data %}
+        <tr style="border-bottom:1px solid #ddd;">
+          <td style="padding:10px;">{{ row.event }}</td>
+          <td style="padding:10px;">{{ row.category }}</td>
+          <td style="padding:10px;">{{ row.allocated }}</td>
+          <td style="padding:10px;">{{ row.spent }}</td>
+          <td style="padding:10px;">{{ row.remaining }}</td>
+          <td style="padding:10px;">{{ row.utilization }}%</td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="6" style="text-align:center; padding:15px; color:gray;">No utilization data for the selected month/year.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+</div>
+{% endblock %}

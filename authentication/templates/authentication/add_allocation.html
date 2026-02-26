@@ -1,0 +1,53 @@
+{% block content %}
+<div class="container" style="max-width: 700px; margin: 50px auto; background: #fff; padding: 30px 40px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); font-family: Arial, sans-serif;">
+
+    <h2 style="text-align: center; margin-bottom: 30px; color: #2c3e50;">Add Budget Allocation</h2>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <!-- Loop through form fields for uniform styling -->
+        {% for field in form %}
+        <div style="margin-bottom: 20px;">
+            <label style="display:block; font-weight: bold; margin-bottom: 5px;">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+                <div style="color:red; margin-top:5px;">{{ field.errors }}</div>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <div style="display:flex; gap:15px; flex-wrap: wrap; margin-top:10px;">
+            <button type="submit" class="btn" style="flex:1; background:#1abc9c; color:white; padding:12px 0; border:none; border-radius:8px; cursor:pointer; font-size:16px; transition: background 0.3s;">
+                💾 Save
+            </button>
+            <a href="{% url 'admin_dashboard' %}" class="btn" style="flex:1; text-align:center; background:#95a5a6; color:white; padding:12px 0; border:none; border-radius:8px; text-decoration:none; font-size:16px; transition: background 0.3s;">
+                ❌ Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Uniform styling for all input, select, and textarea fields
+    const fields = document.querySelectorAll('input, select, textarea');
+    fields.forEach(field => {
+        field.style.width = '100%';
+        field.style.padding = '10px';
+        field.style.border = '1px solid #ccc';
+        field.style.borderRadius = '6px';
+        field.style.boxSizing = 'border-box';
+        field.style.transition = '0.3s';
+        field.addEventListener('focus', () => {
+            field.style.borderColor = '#1abc9c';
+            field.style.boxShadow = '0 0 5px rgba(26, 188, 156, 0.3)';
+        });
+        field.addEventListener('blur', () => {
+            field.style.borderColor = '#ccc';
+            field.style.boxShadow = 'none';
+        });
+    });
+</script>
+
+
+{% endblock %}

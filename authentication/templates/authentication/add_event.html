@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>{% if form.instance.pk %}Edit{% else %}Add{% endif %} Event / Program</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f4f6f9;
+        }
+        h2 {
+            margin-bottom: 20px;
+        }
+        form {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            max-width: 500px;
+        }
+        input, select, textarea, button {
+            width: 100%;
+            padding: 8px 10px;
+            margin-bottom: 15px;
+            box-sizing: border-box;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        button.btn-add {
+            background-color: #1abc9c;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button.btn-add:hover {
+            background-color: #16a085;
+        }
+        a {
+            display: inline-block;
+            margin-top: 10px;
+            text-decoration: none;
+            color: #3498db;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <h2>{% if form.instance.pk %}Edit{% else %}Add{% endif %} Event / Program</h2>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <label>Title</label>
+        {{ form.title }}
+
+        <label>Category</label>
+        {{ form.category }}
+
+        <label>Assigned Staff</label>
+        {{ form.assigned_staff }}
+
+        <label>Start Date</label>
+        {{ form.start_date }}
+
+        <label>End Date</label>
+        {{ form.end_date }}
+
+        <label>Budget Amount</label>
+        {{ form.budget_amount }}
+
+        <button type="submit" class="btn btn-add">Save</button>
+    </form>
+
+    <a href="{% url 'admin_dashboard' %}">← Back to Dashboard</a>
+</body>
+</html>

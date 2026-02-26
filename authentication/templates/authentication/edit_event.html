@@ -1,0 +1,38 @@
+<<!DOCTYPE html>
+<!--[if lt IE 7]>      <html class="no-js lt-ie9 lt-ie8 lt-ie7"> <![endif]-->
+<!--[if IE 7]>         <html class="no-js lt-ie9 lt-ie8"> <![endif]-->
+<!--[if IE 8]>         <html class="no-js lt-ie9"> <![endif]-->
+<!--[if gt IE 8]>      <html class="no-js"> <!--<![endif]-->
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <title></title>
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="stylesheet" href="">
+    </head>
+    <body>
+      <h2>Edit Program/Event</h2>
+<form method="post">
+    {% csrf_token %}
+    <label>Title</label>
+    <input type="text" name="title" value="{{ program.title }}" required><br>
+    
+    <label>Category</label>
+    <select name="category">
+        <option value="Health" {% if program.category=="Health" %}selected{% endif %}>Health</option>
+        <option value="Education" {% if program.category=="Education" %}selected{% endif %}>Education</option>
+        <option value="Environment" {% if program.category=="Environment" %}selected{% endif %}>Environment</option>
+        <option value="Other" {% if program.category=="Other" %}selected{% endif %}>Other</option>
+    </select><br>
+    
+    <label>Assign To (User ID)</label>
+    <input type="number" name="assigned_to" value="{{ program.assigned_to.id if program.assigned_to }}"><br>
+    
+    <button type="submit">Update Program</button>
+</form>
+
+        <script src="" async defer></script>
+    </body>
+</html>

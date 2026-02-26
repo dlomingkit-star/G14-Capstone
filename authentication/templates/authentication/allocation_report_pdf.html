@@ -1,0 +1,81 @@
+<h2>Allocation Details</h2>
+<table border="1" cellspacing="0" cellpadding="5">
+  <thead>
+    <tr>
+      <th>Event / Program</th>
+      <th>Category</th>
+      <th>Allocated</th>
+      <th>Spent</th>
+      <th>Remaining</th>
+      <th>Assigned Staff</th>
+      <th>Date of Event</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for alloc in allocation_details %}
+    <tr>
+      <td>{{ alloc.event }}</td>
+      <td>{{ alloc.category }}</td>
+      <td>{{ alloc.allocated }}</td>
+      <td>{{ alloc.spent }}</td>
+      <td>{{ alloc.remaining }}</td>
+      <td>{{ alloc.assigned_staff }}</td>
+      <td>{{ alloc.date_of_event }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7">No allocations found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>Event-Level Summary</h2>
+<table border="1" cellspacing="0" cellpadding="5">
+  <thead>
+    <tr>
+      <th>Event</th>
+      <th>Total Allocated</th>
+      <th>Total Spent</th>
+      <th>% Spent</th>
+      <th>Number of Categories</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for e in event_summary %}
+    <tr>
+      <td>{{ e.event }}</td>
+      <td>{{ e.total_allocated }}</td>
+      <td>{{ e.total_spent }}</td>
+      <td>{{ e.percent_spent }}%</td>
+      <td>{{ e.num_categories }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">No event data found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>Category-Level Summary</h2>
+<table border="1" cellspacing="0" cellpadding="5">
+  <thead>
+    <tr>
+      <th>Category</th>
+      <th>Total Allocated</th>
+      <th>Total Spent</th>
+      <th>% Spent</th>
+      <th>Number of Events</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for c in category_summary %}
+    <tr>
+      <td>{{ c.category }}</td>
+      <td>{{ c.total_allocated }}</td>
+      <td>{{ c.total_spent }}</td>
+      <td>{{ c.percent_spent }}%</td>
+      <td>{{ c.num_events }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">No category data found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>

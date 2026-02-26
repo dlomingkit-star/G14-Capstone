@@ -1,0 +1,629 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Barangay Sto. Niño</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/png" href="{% static 'images/logo.png' %}">
+
+    <style>
+        /* Base */
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: Arial, sans-serif;
+            color: #fff;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Background Video Wrapper */
+        .video-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+        }
+        .video-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            min-width: 100%;
+            min-height: 100%;
+            object-fit: cover;
+            filter: brightness(0.75) contrast(1.1);
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.3);
+            z-index: 0;
+        }
+
+        /* Header */
+header {
+    background: rgba(0,0,0,0.7);   /* made header a bit darker for readability */
+    padding: 15px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: fixed;   /* 🔥 make it always visible */
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;     /* keep header above everything */
+    backdrop-filter: blur(6px);
+}
+header img {
+    height: 50px;
+}
+header h1 {
+    font-size: 20px;
+    margin: 0;
+    margin-left: 10px;
+}
+nav a {
+    text-decoration: none;
+    color: white;
+    margin-right: 70px;
+    font-weight: normal;
+}
+nav a:hover {
+    font-weight: bold;
+}
+
+/* Container split layout */
+.container {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 120px;   /* 🔥 push content below fixed header */
+    padding: 0 50px;
+    gap: 40px;
+}
+
+/* Fix overlay blocking clicks */
+.overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.3);
+    z-index: -1;   /* 🔥 make overlay stay behind everything */
+    pointer-events: none; /* 🔥 allow clicks on map & icons */
+}
+
+        .welcome-text {
+            flex: 1.5;
+            text-align: left;
+        }
+        .welcome-text h2 {
+            font-size: 36px;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 4px rgba(0,0,0,0.5);
+            color: #fff;
+        }
+        .welcome-text p.tagline {
+            font-size: 18px;
+            margin-top: 5px;
+            color: #f1f1f1;
+            font-style: italic;
+            text-shadow: 1px 1px 4px rgba(0,0,0,0.6);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            margin: 10px 0;
+            background-color: #16a085;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: 0.3s;
+        }
+        .btn:hover {
+            background-color: #138d75;
+        }
+
+        /* Image slider */
+        .slider {
+            flex: 1;
+            max-width: 600px;
+            height: 400px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 10px;
+            box-shadow: 0px 4px 10px rgba(0,0,0,0.5);
+        }
+        .slides {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+        .slides img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            animation: crossfade 20s infinite;
+        }
+        .slides img:nth-child(1) { animation-delay: 0s; }
+        .slides img:nth-child(2) { animation-delay: 2s; }
+        .slides img:nth-child(3) { animation-delay: 4s; }
+        .slides img:nth-child(4) { animation-delay: 6s; }
+        .slides img:nth-child(5) { animation-delay: 8s; }
+        .slides img:nth-child(6) { animation-delay: 10s; }
+        .slides img:nth-child(7) { animation-delay: 12s; }
+        .slides img:nth-child(8) { animation-delay: 14s; }
+        .slides img:nth-child(9) { animation-delay: 16s; }
+        .slides img:nth-child(10){ animation-delay: 18s; }
+
+        @keyframes crossfade {
+            0%   { opacity: 0; }
+            5%   { opacity: 1; }
+            45%  { opacity: 1; }
+            50%  { opacity: 0; }
+            100% { opacity: 0; }
+        }
+
+        /* About Us Section */
+        #about-us {
+            position: relative;
+            z-index: 2;
+            background: rgba(0,0,0,0.6);
+            padding: 60px 20px;
+            margin-top: 250px;
+            color: #fff;
+            text-align: center;
+        }
+        #about-us h2 {
+            font-size: 32px;
+            margin-bottom: 40px;
+            text-shadow: 1px 1px 5px rgba(0,0,0,0.7);
+        }
+        #about-us p.description {
+            max-width: 800px;
+            margin: 0 auto 50px auto;
+            font-size: 18px;
+            line-height: 1.8;
+            text-shadow: 1px 1px 5px rgba(0,0,0,0.7);
+        }
+        .info-cards {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        .info-card {
+            flex: 1;
+            min-width: 280px;
+            max-width: 320px;
+            background: rgba(255,255,255,0.1);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0px 4px 15px rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+            transition: transform 0.3s ease;
+        }
+        .info-card:hover {
+            transform: translateY(-10px);
+        }
+        .info-card h3 {
+            margin-bottom: 15px;
+            font-size: 22px;
+        }
+        .info-card p {
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        /* Events Section */
+        #events-programs {
+            position: relative;
+            z-index: 2;
+            background: rgba(0,0,0,0.7);
+            padding: 60px 20px;
+            margin-top: 80px;
+            color: #fff;
+            text-align: center;
+        }
+        #events-programs h2 {
+            font-size: 32px;
+            margin-bottom: 30px;
+            text-shadow: 1px 1px 5px rgba(0,0,0,0.7);
+        }
+        /* Calendar Styling */
+    #calendar {
+        max-width: 1000px;
+        margin: 0 auto;
+        background: #fff;
+        color: #000;
+        padding: 25px;
+        border-radius: 16px;
+        box-shadow: 0px 6px 20px rgba(0,0,0,0.4);
+        transition: transform 0.3s ease-in-out;
+    }
+    #calendar:hover {
+        transform: scale(1.01);
+    }
+
+    /* Event styling */
+    .fc-event {
+        border-radius: 8px !important;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .fc-event:hover {
+        transform: scale(1.05);
+        box-shadow: 0px 4px 12px rgba(0,0,0,0.3);
+        cursor: pointer;
+    }
+
+    /* Calendar header */
+    .fc-toolbar-title {
+        font-size: 24px;
+        font-weight: bold;
+        color: #333;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+    }
+    .fc-button {
+        border-radius: 8px !important;
+    }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                text-align: center;
+            }
+            .welcome-text {
+                flex: unset;
+                text-align: center;
+            }
+            .slider {
+                max-width: 90%;
+                margin-top: 20px;
+            }
+        }
+
+         /* Footer */
+    #footer {
+        background: rgba(0,0,0,0.9);
+        color: #fff;
+        padding: 25px 15px 15px;
+        margin-top: 50px;
+        font-size: 14px;
+        position: relative;
+        z-index: 1;
+    }
+    .footer-container {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        max-width: 1100px;
+        margin: auto;
+        gap: 20px;
+        align-items: center;
+    }
+    .footer-logo img {
+        height: 45px;
+        margin-bottom: 5px;
+    }
+    .footer-logo h3 {
+        margin: 5px 0;
+        font-size: 18px;
+    }
+    .footer-logo p {
+        font-size: 12px;
+        color: #ccc;
+    }
+    .footer-map iframe {
+        box-shadow: 0px 4px 10px rgba(0,0,0,0.4);
+        cursor: pointer;
+    }
+    .footer-social h4 {
+        margin-bottom: 10px;
+        font-size: 16px;
+        color: #16a085;
+    }
+    .social-icons {
+        display: flex;
+        gap: 15px;
+        z-index: 10;
+    }
+    .social-icons a {
+        color: #fff;
+        font-size: 20px;
+        transition: 0.3s;
+    }
+    .social-icons a:hover {
+        color: #16a085;
+        transform: scale(1.2);
+    }
+    .footer-bottom {
+        text-align: center;
+        margin-top: 15px;
+        font-size: 12px;
+        color: #aaa;
+        border-top: 1px solid rgba(255,255,255,0.2);
+        padding-top: 10px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .footer-container {
+            flex-direction: column;
+            text-align: center;
+        }
+        .footer-map iframe {
+            width: 100%;
+            height: 160px;
+        }
+        .social-icons {
+            justify-content: center;
+        }
+    }
+    .welcome-info {
+    margin-top: 30px;
+    padding: 20px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 12px;
+    box-shadow: 0px 4px 10px rgba(0,0,0,0.5);
+    backdrop-filter: blur(5px);
+    max-width: 320px;
+    transition: transform 0.3s ease;
+}
+.welcome-info:hover {
+    transform: translateY(-5px);
+}
+.welcome-info h3 {
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+.welcome-info p {
+    font-size: 14px;
+    line-height: 1.4;
+    margin-bottom: 10px;
+}
+.welcome-info .btn {
+    background-color: rgba(0,0,0,0.7); /* blue background */
+    color: #fff;
+    text-decoration: none;
+    border-radius: 6px;
+    padding: 10px 20px;
+    font-size: 14px;
+    display: inline-block;
+    transition: 0.3s;
+}
+    </style>
+</head>
+<body>
+
+<!-- Background Video -->
+<div class="video-wrapper">
+    <video autoplay muted loop class="video-background" poster="{% static 'images/video-poster.jpg' %}">
+        <source src="{% static 'videos/bg.mp4' %}" type="video/mp4">
+        <source src="{% static 'videos/background.webm' %}" type="video/webm">
+        Your browser does not support the video tag.
+    </video>
+</div>
+<div class="overlay"></div>
+
+<header>
+    <div style="display:flex; align-items:center;">
+        <img src="{% static 'images/logo.png' %}" alt="Logo">
+        <h1>BARANGAY STO. NIÑO</h1>
+    </div>
+    <nav>
+        <a href="{% url 'home' %}">Home</a>
+        <a href="#about-us">About Us</a>
+        <a href="#events-programs">Events & Programs</a>
+        {% if user.is_authenticated %}
+            <a href="{% url 'signout' %}">Sign Out</a>
+        {% else %}
+            <a href="{% url 'signin_request' %}">Member Login</a>
+        {% endif %}
+    </nav>
+</header>
+
+<div class="container">
+    <!-- Left side welcome -->
+    <div class="welcome-text">
+    <h2>Welcome to Barangay Sto. Niño Events & Programs System</h2>
+    <p class="tagline">“Uniting Barangay Sto. Niño through meaningful events and programs.”</p>
+
+    {% if user.is_authenticated %}
+        <p>Hello, {{ user.username }}!</p>
+        {% if user.is_staff %}
+            <a class="btn" href="{% url 'admin_dashboard' %}">Admin Dashboard</a>
+        {% else %}
+            <a class="btn" href="{% url 'user_dashboard' %}">User Dashboard</a>
+        {% endif %}
+    {% endif %}
+
+    <!-- Decorative info box -->
+    <div class="welcome-info">
+        <h3>Upcoming Event Highlight</h3>
+        <p>Check out our next community event and join us in making a difference!</p>
+        <a class="btn" href="#events-programs">View Calendar</a>
+    </div>
+</div>
+
+    <!-- Right side image slider -->
+    <div class="slider">
+        <div class="slides">
+            <img src="{% static 'images/1.jpg' %}" alt="Slide 1">
+            <img src="{% static 'images/2.jpg' %}" alt="Slide 2">
+            <img src="{% static 'images/3.jpg' %}" alt="Slide 3">
+            <img src="{% static 'images/4.jpg' %}" alt="Slide 4">
+            <img src="{% static 'images/5.jpg' %}" alt="Slide 5">
+            <img src="{% static 'images/6.jpg' %}" alt="Slide 6">
+            <img src="{% static 'images/7.jpg' %}" alt="Slide 7">
+            <img src="{% static 'images/8.jpg' %}" alt="Slide 8">
+            <img src="{% static 'images/9.jpg' %}" alt="Slide 9">
+            <img src="{% static 'images/10.jpg' %}" alt="Slide 10">
+        </div>
+    </div>
+</div>
+
+<!-- About Us Section -->
+<section id="about-us">
+    <h2>About Us</h2>
+    <p class="description">
+        Barangay Sto. Niño is dedicated to fostering unity, progress, and inclusivity through 
+        meaningful events and programs. Our goal is to empower the community by promoting 
+        health, education, livelihood, and environmental sustainability. Together, we create 
+        opportunities that strengthen our bayanihan spirit and improve the quality of life 
+        for every resident of Barangay Sto. Niño.
+    </p>
+
+    <div class="info-cards">
+        <div class="info-card">
+            <h3>🌟 Vision</h3>
+            <p>To be a model community where unity, innovation, and inclusivity thrive, fostering sustainable growth for future generations.</p>
+        </div>
+        <div class="info-card">
+            <h3>🚀 Mission</h3>
+            <p>To serve the people of Barangay Sto. Niño with dedication by creating impactful programs in health, education, livelihood, safety, and environment.</p>
+        </div>
+        <div class="info-card">
+            <h3>🤝 Core Values</h3>
+            <p>Bayanihan, Integrity, Inclusivity, and Service. These values guide our every program and decision to uplift our community.</p>
+        </div>
+    </div>
+</section>
+<!-- Events & Programs Section -->
+<section id="events-programs">
+    <h2>Events & Programs Calendar</h2>
+    <div id="calendar"></div>
+</section>
+
+<!-- Footer -->
+<footer id="footer">
+    <div class="footer-container">
+        <!-- Left: Logo & Name -->
+        <div class="footer-logo">
+            <img src="{% static 'images/logo.png' %}" alt="Barangay Sto. Niño Logo">
+            <h3>Barangay Sto. Niño</h3>
+            <p>Serving the community with unity and care.</p>
+        </div>
+
+        <!-- Center: Google Map -->
+        <div class="footer-map">
+            <iframe 
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3959.3487884441447!2d125.50537977481106!3d7.0855037929175!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x32f91300657983c7%3A0x9a290e4d67c4f4e!2sBarangay%20Sto.%20Ni%C3%B1o%20Brgy%20Hall!5e0!3m2!1sen!2sph!4v1757050249965!5m2!1sen!2sph" 
+                width="220" 
+                height="140" 
+                style="border:0; border-radius:10px;" 
+                allowfullscreen="" 
+                loading="lazy">
+            </iframe>
+        </div>
+
+        <!-- Right: Social Media -->
+        <div class="footer-social">
+            <h4>Follow Us</h4>
+            <div class="social-icons">
+                <a href="https://facebook.com" target="https://www.facebook.com/BLGUStoNinoOfficial"><i class="fab fa-facebook-f"></i> Barangay Sto. Niño, Tugbok 
+</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        <p>&copy; {{ now|date:"Y" }} Barangay Sto. Niño. All Rights Reserved.</p>
+    </div>
+</footer>
+
+<!-- FontAwesome Free CDN -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+
+
+
+
+<!-- FullCalendar CSS & JS -->
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var calendarEl = document.getElementById('calendar');
+    var events = JSON.parse('{{ calendar_events_json|escapejs }}');
+
+    // Assign colors based on status
+    events.forEach(function(event) {
+        if(event.status === "Upcoming") {
+            event.backgroundColor = "#28a745"; // green
+            event.borderColor = "#28a745";
+        } else if(event.status === "Ongoing") {
+            event.backgroundColor = "#ffc107"; // yellow
+            event.borderColor = "#ffc107";
+        } else if(event.status === "Completed") {
+            event.backgroundColor = "#6c757d"; // gray
+            event.borderColor = "#6c757d";
+        }
+    });
+
+    var calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'dayGridMonth',
+        height: 'auto',
+        aspectRatio: 2.5,
+        headerToolbar: {
+            left: 'prev,next today',
+            center: 'title',
+            right: 'dayGridMonth,timeGridWeek,timeGridDay'
+        },
+        events: events,
+        eventDidMount: function(info) {
+            // Add tooltip on hover
+            var tooltip = document.createElement("div");
+            tooltip.innerHTML = `<strong>${info.event.title}</strong><br>Status: ${info.event.extendedProps.status}`;
+            tooltip.style.position = "absolute";
+            tooltip.style.background = "rgba(0,0,0,0.8)";
+            tooltip.style.color = "#fff";
+            tooltip.style.padding = "6px 10px";
+            tooltip.style.fontSize = "14px";
+            tooltip.style.borderRadius = "6px";
+            tooltip.style.whiteSpace = "nowrap";
+            tooltip.style.display = "none";
+            tooltip.style.zIndex = "10001";
+            document.body.appendChild(tooltip);
+
+            info.el.addEventListener("mouseenter", function(e) {
+                tooltip.style.display = "block";
+                tooltip.style.top = (e.pageY + 10) + "px";
+                tooltip.style.left = (e.pageX + 10) + "px";
+            });
+            info.el.addEventListener("mousemove", function(e) {
+                tooltip.style.top = (e.pageY + 10) + "px";
+                tooltip.style.left = (e.pageX + 10) + "px";
+            });
+            info.el.addEventListener("mouseleave", function() {
+                tooltip.style.display = "none";
+            });
+        }
+    });
+
+    calendar.render();
+});
+</script>
+</body>
+</html>

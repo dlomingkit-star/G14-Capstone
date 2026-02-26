@@ -1,0 +1,23 @@
+<div id="reportsAnalyticsSection" class="section">
+  <h2>Reports & Analytics</h2>
+
+  <!-- Overall KPIs -->
+  <div class="cards mb-4">
+    <div class="card">
+      <h4>Total Budget Allocated</h4>
+      <p>₱{{ overall.total_allocated|default:"0.00" }}</p>
+    </div>
+    <div class="card">
+      <h4>Total Spent</h4>
+      <p>₱{{ overall.total_spent|default:"0.00" }}</p>
+    </div>
+    <div class="card">
+      <h4>Remaining Budget</h4>
+      <p>₱{{ overall.remaining_budget|default:"0.00" }}</p>
+    </div>
+    <div class="card">
+      <h4>Avg Spending/Event</h4>
+      <p>₱{{ overall.avg_spent_per_event|floatformat:2 }}</p>
+    </div>
+  </div>
+</div>

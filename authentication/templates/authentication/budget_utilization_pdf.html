@@ -1,0 +1,38 @@
+<h2>Budget Utilization Report</h2>
+
+{% if selected_month or selected_year %}
+<p>
+  {% if selected_month %}
+    Month: {{ selected_month }}
+  {% endif %}
+  {% if selected_year %}
+    {% if selected_month %} | {% endif %}
+    Year: {{ selected_year }}
+  {% endif %}
+</p>
+{% endif %}
+
+<table border="1" cellspacing="0" cellpadding="5">
+    <thead>
+        <tr>
+            <th>Event / Program</th>
+            <th>Category</th>
+            <th>Allocated</th>
+            <th>Spent</th>
+            <th>Remaining</th>
+            <th>Utilization %</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in report_data %}
+        <tr>
+            <td>{{ row.event }}</td>
+            <td>{{ row.category }}</td>
+            <td>{{ row.allocated }}</td>
+            <td>{{ row.spent }}</td>
+            <td>{{ row.remaining }}</td>
+            <td>{{ row.utilization }}%</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>

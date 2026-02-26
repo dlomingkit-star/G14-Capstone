@@ -1,0 +1,46 @@
+<div class="container" style="max-width: 800px; margin: 50px auto; background: #fff; padding: 30px 40px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); font-family: Arial, sans-serif;">
+
+    <h2 style="text-align: center; margin-bottom: 30px; color: #2c3e50;">Review Liquidation for: {{ liquidation.event.title }}</h2>
+
+    <div style="margin-bottom: 20px; line-height: 1.6; color: #34495e;">
+        <p><strong>Submitted By:</strong> {{ liquidation.submitted_by.username }}</p>
+        <p><strong>Category:</strong> {{ liquidation.category }}</p>
+        <p><strong>Amount:</strong> ₱{{ liquidation.amount }}</p>
+        <p><strong>Date Submitted:</strong> {{ liquidation.submitted_at|date:"M d, Y H:i" }}</p>
+    </div>
+
+    <div style="margin-bottom: 25px;">
+        <strong>Attachment:</strong><br>
+        {% if liquidation.attachment %}
+            <a href="{{ liquidation.attachment.url }}" target="_blank" style="color:#007bff; text-decoration:none;">📎 View/Download File</a>
+        {% else %}
+            <span style="color:gray;">No attachment</span>
+        {% endif %}
+    </div>
+
+    <hr style="border-color:#ddd; margin:30px 0;">
+
+    <form method="post">
+        {% csrf_token %}
+        <label for="comments" style="display:block; font-weight:600; margin-bottom:8px; color:#34495e;">Admin Comments:</label>
+        <textarea name="comments" rows="5" style="width:100%; border:1px solid #ccc; border-radius:8px; padding:12px; margin-bottom:20px; font-size:14px; resize: vertical;">{{ liquidation.admin_comments }}</textarea>
+
+        <div style="display:flex; gap:15px; flex-wrap: wrap;">
+            <button type="submit" name="action" value="approve" style="flex:1; background:#1abc9c; color:white; padding:12px 0; border:none; border-radius:8px; cursor:pointer; font-size:16px; transition: background 0.3s;">✅ Approve</button>
+            <button type="submit" name="action" value="reject" style="flex:1; background:#e74c3c; color:white; padding:12px 0; border:none; border-radius:8px; cursor:pointer; font-size:16px; transition: background 0.3s;">❌ Reject</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Highlight textarea on focus
+    const textarea = document.querySelector('textarea[name="comments"]');
+    textarea.addEventListener('focus', () => {
+        textarea.style.borderColor = '#1abc9c';
+        textarea.style.boxShadow = '0 0 5px rgba(26, 188, 156, 0.3)';
+    });
+    textarea.addEventListener('blur', () => {
+        textarea.style.borderColor = '#ccc';
+        textarea.style.boxShadow = 'none';
+    });
+</script>

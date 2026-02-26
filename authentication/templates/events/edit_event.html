@@ -1,0 +1,22 @@
+<h2>Edit Event</h2>
+<form method="post">
+  {% csrf_token %}
+  <label>Title:</label>
+  <input type="text" name="title" value="{{ event.title }}" required><br>
+
+  <label>Category:</label>
+  <select name="category">
+    <option value="Health" {% if event.category == 'Health' %}selected{% endif %}>Health</option>
+    <option value="Education" {% if event.category == 'Education' %}selected{% endif %}>Education</option>
+    <option value="Community" {% if event.category == 'Community' %}selected{% endif %}>Community</option>
+    <option value="Other" {% if event.category == 'Other' %}selected{% endif %}>Other</option>
+  </select><br>
+
+  <label>Start Date:</label>
+  <input type="date" name="start_date" value="{{ event.start_date }}" required><br>
+
+  <label>End Date:</label>
+  <input type="date" name="end_date" value="{{ event.end_date }}" required><br>
+
+  <button type="submit">Save</button>
+</form>
